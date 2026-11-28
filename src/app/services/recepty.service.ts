@@ -1,4 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 export interface Recept {
   id: number;
@@ -9,15 +11,37 @@ export interface Recept {
   oblubeny: boolean;
 }
 
+export interface ReceptVysledok {
+  id: number;
+  nazov: string;
+  casPripravy?: string;
+  postup: string;
+  suroviny: string[];
+  zhodneSuroviny: string[];
+  chybajuceSuroviny: string[];
+  mamPocet: number;
+  celkomPocet: number;
+  percentaZhody: number;
+  skore: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class ReceptyService {
+  private http = inject(HttpClient);
+  private readonly apiUrl = 'http://localhost:3000/api/recepty';
   private storageKey = 'moje_recepty';
   private recepty: Recept[] = [];
 
   constructor() {
-    this.nacitajRecepty(); // opravený preklep z nacialajRecepty na nacitajRecepty
+    this.nacitajRecepty();
+  }
+
+  najdiPodlaSurovin(vybraneSuroviny: string[]): Observable<ReceptVysledok[]> {
+    return this.http.get<ReceptVysledok[]>(this.apiUrl, {
+      params: { suroviny: vybraneSuroviny.join(',') }
+    });
   }
 
   private nacitajRecepty() {
@@ -25,7 +49,6 @@ export class ReceptyService {
     if (data) {
       this.recepty = JSON.parse(data);
     } else {
-      // Úplne prázdne, žiadne predvolené recepty
       this.recepty = [];
       this.ulozDoStorage();
     }
@@ -53,7 +76,6 @@ export class ReceptyService {
     this.ulozDoStorage();
   }
 
-  // Pridaná funkcia na mazanie receptov
   vymazRecept(id: number) {
     this.recepty = this.recepty.filter(r => r.id !== id);
     this.ulozDoStorage();

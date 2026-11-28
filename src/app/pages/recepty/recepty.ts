@@ -1,6 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReceptyService, Recept } from '../../services/recepty.service';
+import { ActivatedRoute } from '@angular/router';
+import { switchMap } from 'rxjs';
+import {
+  ReceptyService,
+  Recept,
+  ReceptVysledok
+} from '../../services/recepty.service';
 
 @Component({
   selector: 'app-recepty',
@@ -10,11 +16,32 @@ import { ReceptyService, Recept } from '../../services/recepty.service';
   styleUrl: './recepty.css'
 })
 export class Recepty {
-  otvorenyRecept: Recept | null = null;
+  private route = inject(ActivatedRoute);
 
-  constructor(public receptyService: ReceptyService) {}
+  otvorenyRecept: Recept | ReceptVysledok | null = null;
+  vybraneSuroviny = signal<string[]>([]);
+  vysledky = signal<ReceptVysledok[]>([]);
 
-  otvorDetail(recept: Recept) {
+  constructor(public receptyService: ReceptyService) {
+    this.route.queryParamMap
+      .pipe(
+        switchMap(params => {
+          const raw = params.get('suroviny') || '';
+          const zoznam = raw
+            .split(',')
+            .map(s => s.trim().toLowerCase())
+            .filter(Boolean);
+
+          this.vybraneSuroviny.set(zoznam);
+          return this.receptyService.najdiPodlaSurovin(zoznam);
+        })
+      )
+      .subscribe(data => {
+        this.vysledky.set(data);
+      });
+  }
+
+  otvorDetail(recept: Recept | ReceptVysledok) {
     this.otvorenyRecept = recept;
   }
 

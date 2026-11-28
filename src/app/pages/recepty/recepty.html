@@ -1,17 +1,47 @@
 <div class="page-container">
-  <h2>Všetky recepty</h2>
+  <h2>Nájdené recepty</h2>
+
+  <p *ngIf="vybraneSuroviny().length > 0">
+    <strong>Zvolené suroviny:</strong> {{ vybraneSuroviny().join(', ') }}
+  </p>
+
+  <p *ngIf="vybraneSuroviny().length === 0">
+    Nevybral si žiadne suroviny. Vráť sa späť a vyber suroviny.
+  </p>
+
+  <p *ngIf="vybraneSuroviny().length > 0 && vysledky().length === 0">
+    Pre zvolené suroviny sa nenašiel žiadny recept.
+  </p>
 
   <!-- Mriežka vedľa seba -->
   <div class="grid-container">
-    <div *ngFor="let item of receptyService.getRecepty()" class="card" (click)="otvorDetail(item)">
+    <div
+      *ngFor="let item of vysledky()"
+      class="card"
+      (click)="otvorDetail(item)"
+    >
       <div class="card-header">
         <h3>{{ item.nazov }}</h3>
-        <button class="heart-btn" [class.active]="item.oblubeny" (click)="prepniHeart($event, item.id)">
+        <button
+          type="button"
+          class="heart-btn"
+          [class.active]="$any(item).oblubeny"
+          (click)="prepniHeart($event, item.id)"
+        >
           ♥
         </button>
       </div>
-      <p class="time">⏱ {{ item.casPripravy }} min</p>
-      <p class="preview">{{ item.ingrediencie }}</p>
+
+      <p class="time">
+        ⏱ {{ item.casPripravy || 'neuvedený čas' }} • Zhoda: {{ item.percentaZhody }}% ({{ item.mamPocet }}/{{ item.celkomPocet }})
+      </p>
+
+      <p class="preview">
+        <strong>Máš:</strong> {{ item.zhodneSuroviny.join(', ') }}
+      </p>
+      <p class="preview" *ngIf="item.chybajuceSuroviny.length > 0">
+        <strong>Chýba:</strong> {{ item.chybajuceSuroviny.join(', ') }}
+      </p>
     </div>
   </div>
 
@@ -20,10 +50,15 @@
     <div class="modal-content" (click)="$event.stopPropagation()">
       <span class="close-btn" (click)="zatvorDetail()">&times;</span>
       <h2>{{ otvorenyRecept.nazov }}</h2>
-      <p><strong>Čas prípravy:</strong> {{ otvorenyRecept.casPripravy }} minút</p>
+      <p>
+        <strong>Čas prípravy:</strong>
+        {{ otvorenyRecept.casPripravy || 'neuvedený' }}
+      </p>
       <hr />
       <h4>Ingrediencie:</h4>
-      <p class="text-block">{{ otvorenyRecept.ingrediencie }}</p>
+      <p class="text-block">
+        {{ $any(otvorenyRecept).suroviny ? $any(otvorenyRecept).suroviny.join(', ') : '' }}
+      </p>
       <h4>Postup:</h4>
       <p class="text-block">{{ otvorenyRecept.postup }}</p>
     </div>
