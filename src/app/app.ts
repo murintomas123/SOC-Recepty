@@ -14,4 +14,11 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 })
 export class App {
   protected readonly title = signal('recepty');
+  readonly darkTheme = signal(localStorage.getItem('tema') === 'dark');
+
+  toggleTheme(): void {
+    const dark = !this.darkTheme();
+    this.darkTheme.set(dark);
+    localStorage.setItem('tema', dark ? 'dark' : 'light');
+  }
 }

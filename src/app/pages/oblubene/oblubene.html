@@ -1,33 +1,130 @@
-<div class="page-container">
-  <h2>Obľúbené recepty</h2>
+<div class="oblubene-page">
+  <div class="oblubene-container">
+    <div class="page-header">
+      <h1 class="page-title">Obľúbené recepty</h1>
+    </div>
 
-  <div *ngIf="receptyService.getOblubeneRecepty().length === 0">
-    <p>Zatiaľ nemáte žiadne obľúbené recepty. Kliknite na srdiečko v zozname receptov!</p>
-  </div>
-
-  <div class="grid-container">
-    <div *ngFor="let item of receptyService.getOblubeneRecepty()" class="card" (click)="otvorDetail(item)">
-      <div class="card-header">
-        <h3>{{ item.nazov }}</h3>
-        <button class="heart-btn active" (click)="prepniHeart($event, item.id)">
-          ♥
-        </button>
+    @if (receptyService.favoriteRecipes().length === 0) {
+      <div class="empty-box">
+        Zatiaľ nemáš žiadne obľúbené recepty. Klikni na srdiečko pri recepte a pridaj si ho sem.
       </div>
-      <p class="time">⏱ {{ item.casPripravy }} min</p>
-      <p class="preview">{{ item.ingrediencie }}</p>
-    </div>
+    } @else {
+      <div class="recipes-grid">
+        @for (recipe of receptyService.favoriteRecipes(); track recipe.id) {
+          <article class="recipe-card">
+            <div class="card-body">
+              <div class="card-top">
+                <span class="category-badge">{{ recipe.category }}</span>
+
+                <div class="card-meta">
+                  <span>{{ recipe.prepTime }} min</span>
+                  <span>• {{ recipe.servings }} porcie</span>
+
+                  <button
+                    type="button"
+                    (click)="toggleFavorite(recipe.id, $event)"
+                    title="Odstrániť z obľúbených"
+                    class="heart-btn is-favorite"
+                  >
+                    ❤️
+                  </button>
+                </div>
+              </div>
+
+              <h3 (click)="selectedRecipe.set(recipe)" class="recipe-title">
+                {{ recipe.title }}
+              </h3>
+
+              <div class="ingredients-preview">
+                <p class="ingredients-label">
+                  Ingrediencie ({{ recipe.ingredients.length }}):
+                </p>
+                <div class="ingredients-tags">
+                  @for (ing of recipe.ingredients.slice(0, 3); track $index) {
+                    <span class="ing-tag">{{ ing.name }}</span>
+                  }
+                  @if (recipe.ingredients.length > 3) {
+                    <span class="ing-tag-more">+{{ recipe.ingredients.length - 3 }}</span>
+                  }
+                </div>
+              </div>
+
+              <p class="recipe-instructions-preview">
+                {{ recipe.instructions }}
+              </p>
+            </div>
+
+            <div class="card-footer">
+              <button type="button" (click)="selectedRecipe.set(recipe)" class="btn-open">
+                Otvoriť recept →
+              </button>
+
+              <button
+                type="button"
+                (click)="toggleFavorite(recipe.id, $event)"
+                class="btn-remove"
+              >
+                Odobrať
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
   </div>
 
-  <div class="modal" *ngIf="otvorenyRecept" (click)="zatvorDetail()">
-    <div class="modal-content" (click)="$event.stopPropagation()">
-      <span class="close-btn" (click)="zatvorDetail()">&times;</span>
-      <h2>{{ otvorenyRecept.nazov }}</h2>
-      <p><strong>Čas prípravy:</strong> {{ otvorenyRecept.casPripravy }} minút</p>
-      <hr />
-      <h4>Ingrediencie:</h4>
-      <p class="text-block">{{ otvorenyRecept.ingrediencie }}</p>
-      <h4>Postup:</h4>
-      <p class="text-block">{{ otvorenyRecept.postup }}</p>
+  @if (selectedRecipe(); as activeRecipe) {
+    <div (click)="selectedRecipe.set(null)" class="modal-backdrop">
+      <div (click)="$event.stopPropagation()" class="modal-card">
+        <div class="modal-header">
+          <div>
+            <div class="modal-meta">
+              <span class="modal-badge">{{ activeRecipe.category }}</span>
+              <span>• {{ activeRecipe.prepTime }} minút • {{ activeRecipe.servings }} porcie</span>
+            </div>
+            <h2 class="modal-title">{{ activeRecipe.title }}</h2>
+          </div>
+
+          <div class="modal-actions">
+            <button
+              type="button"
+              (click)="toggleFavorite(activeRecipe.id, $event)"
+              class="modal-icon-btn"
+              title="Odstrániť z obľúbených"
+            >
+              ❤️
+            </button>
+            <button type="button" (click)="selectedRecipe.set(null)" class="modal-icon-btn">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <div>
+            <h3>Ingrediencie ({{ activeRecipe.ingredients.length }}):</h3>
+            <ul class="modal-ingredients">
+              @for (ing of activeRecipe.ingredients; track $index) {
+                <li>
+                  <span>{{ ing.name }}</span>
+                  <strong>{{ ing.amount }}</strong>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <div>
+            <h3>Postup prípravy:</h3>
+            <p class="modal-instructions">{{ activeRecipe.instructions }}</p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" (click)="selectedRecipe.set(null)" class="btn-close-modal">
+            Zavrieť recept
+          </button>
+        </div>
+      </div>
     </div>
-  </div>
+  }
 </div>

@@ -1,3 +1,4 @@
+<div class="app-shell" [class.dark-theme]="darkTheme()">
 <mat-toolbar color="primary">
   <!-- Názov / Logo -->
   <span>Recepty</span>
@@ -20,6 +21,9 @@
   <button mat-icon-button class="example-icon" routerLink="/" aria-label="Domov">
     <mat-icon>home</mat-icon>
   </button>
+  <button mat-icon-button (click)="toggleTheme()" [attr.aria-label]="darkTheme() ? 'Zapnúť svetlý režim' : 'Zapnúť tmavý režim'">
+    <mat-icon>{{ darkTheme() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
 </mat-toolbar>
 
 <!-- Hlavný obsah stránok, ktoré sa menia -->
@@ -31,3 +35,4 @@
 <footer class="app-footer">
   <h1>co zjest</h1>
 </footer>
+</div>

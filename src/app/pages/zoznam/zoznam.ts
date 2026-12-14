@@ -6,10 +6,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatListModule } from '@angular/material/list';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 
-interface Polozka {
+export interface NakupnaPolozka {
   id: number;
   nazov: string;
   kupene: boolean;
@@ -20,52 +20,54 @@ interface Polozka {
   selector: 'app-zoznam',
   standalone: true,
   imports: [
-    CommonModule, 
+    CommonModule,
     FormsModule,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
     MatIconModule,
-    MatCheckboxModule,
-    MatListModule
+    MatListModule,
+    MatCheckboxModule
   ],
   templateUrl: './zoznam.html',
   styleUrl: './zoznam.css'
 })
 export class Zoznam {
-  novaPolozkaText: string = '';
-  polozky: Polozka[] = [];
+  novaPolozkaText = '';
+  polozky: NakupnaPolozka[] = [];
 
   pridatPolozku(): void {
-    if (this.novaPolozkaText.trim()) {
-      this.polozky.push({
-        id: Date.now(),
-        nazov: this.novaPolozkaText.trim(),
-        kupene: false,
-        isEditing: false
-      });
-      this.novaPolozkaText = '';
-    }
+    const text = this.novaPolozkaText.trim();
+    if (!text) return;
+
+    this.polozky.push({
+      id: Date.now(),
+      nazov: text,
+      kupene: false,
+      isEditing: false
+    });
+    this.novaPolozkaText = '';
   }
 
-  zrusitKupene(): void {
-    this.polozky = this.polozky.filter(p => !p.kupene);
+  upravitPolozku(polozka: NakupnaPolozka): void {
+    polozka.isEditing = true;
+  }
+
+  ulozitUpravu(polozka: NakupnaPolozka): void {
+    if (!polozka.nazov.trim()) {
+      this.vymazatPolozku(polozka.id);
+      return;
+    }
+    polozka.nazov = polozka.nazov.trim();
+    polozka.isEditing = false;
   }
 
   vymazatPolozku(id: number): void {
     this.polozky = this.polozky.filter(p => p.id !== id);
   }
 
-  upravitPolozku(polozka: Polozka): void {
-    polozka.isEditing = true;
-  }
-
-  ulozitUpravu(polozka: Polozka): void {
-    if (!polozka.nazov.trim()) {
-      this.vymazatPolozku(polozka.id);
-    } else {
-      polozka.isEditing = false;
-    }
+  zrusitKupene(): void {
+    this.polozky = this.polozky.filter(p => !p.kupene);
   }
 }

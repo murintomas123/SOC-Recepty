@@ -32,10 +32,10 @@
 
           <!-- Input pri editácii -->
           <mat-form-field appearance="outline" *ngIf="p.isEditing" class="edit-field">
-            <input 
-              matInput 
-              [(ngModel)]="p.nazov" 
-              (keyup.enter)="ulozitUpravu(p)" 
+            <input
+              matInput
+              [(ngModel)]="p.nazov"
+              (keyup.enter)="ulozitUpravu(p)"
               (blur)="ulozitUpravu(p)"
               autofocus
             />

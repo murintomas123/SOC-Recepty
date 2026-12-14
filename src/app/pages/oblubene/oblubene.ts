@@ -1,29 +1,26 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReceptyService, Recept } from '../../services/recepty.service';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { ReceptyService, Recipe } from '../../services/recepty.service';
 
 @Component({
   selector: 'app-oblubene',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [RouterModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './oblubene.html',
   styleUrl: './oblubene.css'
 })
 export class Oblubene {
-  otvorenyRecept: Recept | null = null;
+  receptyService = inject(ReceptyService);
 
-  constructor(public receptyService: ReceptyService) {}
+  selectedRecipe = signal<Recipe | null>(null);
 
-  otvorDetail(recept: Recept) {
-    this.otvorenyRecept = recept;
+  toggleFavorite(id: number, event?: Event): void {
+    event?.stopPropagation();
+    this.receptyService.toggleFavorite(id);
+
+    if (this.selectedRecipe()?.id === id) {
+      this.selectedRecipe.set(null);
+    }
   }
 
-  zatvorDetail() {
-    this.otvorenyRecept = null;
-  }
-
-  prepniHeart(event: Event, id: number) {
-    event.stopPropagation();
-    this.receptyService.prepniOblubeny(id);
-  }
 }

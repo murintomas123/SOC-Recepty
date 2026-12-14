@@ -1,25 +1,95 @@
-<div class="form-container">
-  <h2>Pridať nový recept</h2>
-  
-  <div class="form-group">
-    <label>Názov receptu:</label>
-    <input type="text" [(ngModel)]="nazov" placeholder="Napr. Sviečková na smotane" />
-  </div>
+<div class="create-page">
+  <div class="create-card">
+    <div class="create-header">
+      <h1>{{ editingId === null ? 'Pridať nový recept' : 'Upraviť recept' }}</h1>
+      <a routerLink="/recepty" class="back-link">← Späť na recepty</a>
+    </div>
 
-  <div class="form-group">
-    <label>Čas prípravy (v minútach):</label>
-    <input type="number" [(ngModel)]="casPripravy" placeholder="45" />
-  </div>
+    <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()" class="create-form">
+      <div class="form-group">
+        <label>Názov receptu:</label>
+        <input
+          type="text"
+          formControlName="title"
+          placeholder="Napr. Sviečková na smotane"
+        />
+        @if (recipeForm.get('title')?.touched && recipeForm.get('title')?.invalid) {
+          <p class="error-text">Zadaj názov receptu (aspoň 2 znaky).</p>
+        }
+      </div>
 
-  <div class="form-group">
-    <label>Ingrediencie:</label>
-    <textarea [(ngModel)]="ingrediencie" rows="4" placeholder="Zoznam surovín..."></textarea>
-  </div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label>Kategória:</label>
+          <select formControlName="category">
+            @for (cat of categories; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+        </div>
 
-  <div class="form-group">
-    <label>Postup prípravy:</label>
-    <textarea [(ngModel)]="postup" rows="6" placeholder="Krok za krokom..."></textarea>
-  </div>
+        <div class="form-group">
+          <label>Čas prípravy (min):</label>
+          <input type="number" min="1" formControlName="prepTime" placeholder="45" />
+        </div>
 
-  <button class="btn-submit" (click)="ulozitRecept()">Vytvoriť recept</button>
+        <div class="form-group">
+          <label>Počet porcií:</label>
+          <input type="number" min="1" formControlName="servings" placeholder="2" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="ingredients-top">
+          <label>Ingrediencie:</label>
+          <button type="button" (click)="addIngredient()" class="add-ing-btn">
+            + Pridať surovinu
+          </button>
+        </div>
+
+        <div formArrayName="ingredients" class="ingredients-list">
+          @for (ing of ingredientsArray.controls; track $index; let i = $index) {
+            <div [formGroupName]="i" class="ingredient-row">
+              <input
+                type="text"
+                formControlName="name"
+                placeholder="Surovina (napr. Cibuľa)"
+              />
+              <input
+                type="text"
+                formControlName="amount"
+                placeholder="Množstvo (napr. 2 ks)"
+              />
+              @if (ingredientsArray.length > 1) {
+                <button
+                  type="button"
+                  (click)="removeIngredient(i)"
+                  title="Odstrániť surovinu"
+                  class="remove-ing-btn"
+                >
+                  ✕
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Postup prípravy:</label>
+        <textarea
+          rows="5"
+          formControlName="instructions"
+          placeholder="Krok za krokom..."
+        ></textarea>
+        @if (recipeForm.get('instructions')?.touched && recipeForm.get('instructions')?.invalid) {
+          <p class="error-text">Napíš stručný postup prípravy (aspoň 10 znakov).</p>
+        }
+      </div>
+
+      <button type="submit" [disabled]="recipeForm.invalid" class="submit-btn">
+        {{ editingId === null ? 'Vytvoriť recept' : 'Uložiť zmeny' }}
+      </button>
+    </form>
+  </div>
 </div>

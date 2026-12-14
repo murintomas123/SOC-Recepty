@@ -1,66 +1,258 @@
-<div class="page-container">
-  <h2>Nájdené recepty</h2>
-
-  <p *ngIf="vybraneSuroviny().length > 0">
-    <strong>Zvolené suroviny:</strong> {{ vybraneSuroviny().join(', ') }}
-  </p>
-
-  <p *ngIf="vybraneSuroviny().length === 0">
-    Nevybral si žiadne suroviny. Vráť sa späť a vyber suroviny.
-  </p>
-
-  <p *ngIf="vybraneSuroviny().length > 0 && vysledky().length === 0">
-    Pre zvolené suroviny sa nenašiel žiadny recept.
-  </p>
-
-  <!-- Mriežka vedľa seba -->
-  <div class="grid-container">
-    <div
-      *ngFor="let item of vysledky()"
-      class="card"
-      (click)="otvorDetail(item)"
-    >
-      <div class="card-header">
-        <h3>{{ item.nazov }}</h3>
+<div class="recepty-page">
+  <div class="recepty-container">
+    <section class="filter-bar">
+      <div class="filter-tabs">
         <button
           type="button"
-          class="heart-btn"
-          [class.active]="$any(item).oblubeny"
-          (click)="prepniHeart($event, item.id)"
+          (click)="selectedCategory.set('Všetky')"
+          class="filter-pill"
+          [class.active]="selectedCategory() === 'Všetky'"
         >
-          ♥
+          Všetky
         </button>
+        @for (cat of categories; track cat) {
+          <button
+            type="button"
+            (click)="selectedCategory.set(cat)"
+            class="filter-pill"
+            [class.active]="selectedCategory() === cat"
+          >
+            {{ cat }}
+          </button>
+        }
       </div>
 
-      <p class="time">
-        ⏱ {{ item.casPripravy || 'neuvedený čas' }} • Zhoda: {{ item.percentaZhody }}% ({{ item.mamPocet }}/{{ item.celkomPocet }})
-      </p>
+      <div class="toolbar-right">
+        <input
+          type="text"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          placeholder="Vyhľadaj recept alebo surovinu..."
+          class="search-input"
+        />
 
-      <p class="preview">
-        <strong>Máš:</strong> {{ item.zhodneSuroviny.join(', ') }}
-      </p>
-      <p class="preview" *ngIf="item.chybajuceSuroviny.length > 0">
-        <strong>Chýba:</strong> {{ item.chybajuceSuroviny.join(', ') }}
-      </p>
-    </div>
+        <a routerLink="/vytvoriť" class="btn-create">
+          + Vytvoriť recept
+        </a>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading">
+        <h2>Vytvorené</h2>
+        <span class="section-count">{{ filteredCreatedRecipes().length }}</span>
+      </div>
+
+      @if (filteredCreatedRecipes().length === 0) {
+        <div class="empty-inline">
+          Zatiaľ nemáš žiadne vytvorené recepty pre zvolený filter.
+        </div>
+      } @else {
+        <div class="recipes-grid">
+          @for (recipe of filteredCreatedRecipes(); track recipe.id) {
+            <article class="recipe-card">
+              <div class="card-body">
+                <div class="card-top">
+                  <span class="category-badge">{{ recipe.category }}</span>
+
+                  <div class="card-meta">
+                    <span>{{ recipe.prepTime }} min</span>
+                    <span>• {{ recipe.servings }} porcie</span>
+
+                    <button
+                      type="button"
+                      (click)="toggleFavorite(recipe.id, $event)"
+                      [title]="recipe.isFavorite ? 'Odstrániť z obľúbených' : 'Pridať do obľúbených'"
+                      class="heart-btn"
+                      [class.is-favorite]="recipe.isFavorite"
+                    >
+                      {{ recipe.isFavorite ? '❤️' : '🤍' }}
+                    </button>
+                  </div>
+                </div>
+
+                <h3 (click)="selectedRecipe.set(recipe)" class="recipe-title">
+                  {{ recipe.title }}
+                </h3>
+
+                <div class="ingredients-preview">
+                  <p class="ingredients-label">
+                    Ingrediencie ({{ recipe.ingredients.length }}):
+                  </p>
+                  <div class="ingredients-tags">
+                    @for (ing of recipe.ingredients.slice(0, 3); track $index) {
+                      <span class="ing-tag">{{ ing.name }}</span>
+                    }
+                    @if (recipe.ingredients.length > 3) {
+                      <span class="ing-tag-more">+{{ recipe.ingredients.length - 3 }}</span>
+                    }
+                  </div>
+                </div>
+
+                <p class="recipe-instructions-preview">
+                  {{ recipe.instructions }}
+                </p>
+              </div>
+
+              <div class="card-footer">
+                <button type="button" (click)="selectedRecipe.set(recipe)" class="btn-open">
+                  Otvoriť recept →
+                </button>
+
+                @if (confirmDeleteId() === recipe.id) {
+                  <div class="delete-confirm">
+                    <button type="button" (click)="deleteRecipe(recipe.id)" class="btn-confirm-yes">
+                      Potvrdiť
+                    </button>
+                    <button type="button" (click)="confirmDeleteId.set(null)" class="btn-confirm-no">
+                      Zrušiť
+                    </button>
+                  </div>
+                } @else {
+                  <a
+                    [routerLink]="['/vytvoriť']"
+                    [queryParams]="{ id: recipe.id }"
+                    class="btn-delete"
+                  >
+                    Upraviť
+                  </a>
+                  <button
+                    type="button"
+                    (click)="confirmDeleteId.set(recipe.id)"
+                    title="Vymazať recept"
+                    class="btn-delete"
+                  >
+                    Vymazať
+                  </button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading">
+        <h2>Vyhľadané</h2>
+        <span class="section-count">{{ filteredSearchedRecipes().length }}</span>
+      </div>
+
+      @if (filteredSearchedRecipes().length === 0) {
+        <div class="empty-inline">
+          Zatiaľ tu nie sú žiadne vyhľadané recepty podľa naklikaných surovín.
+        </div>
+      } @else {
+        <div class="recipes-grid">
+          @for (recipe of filteredSearchedRecipes(); track recipe.id) {
+            <article class="recipe-card">
+              <div class="card-body">
+                <div class="card-top">
+                  <span class="category-badge">{{ recipe.category }}</span>
+
+                  <div class="card-meta">
+                    <span>{{ recipe.prepTime }} min</span>
+                    <span>• {{ recipe.servings }} porcie</span>
+
+                    <button
+                      type="button"
+                      (click)="toggleFavorite(recipe.id, $event)"
+                      [title]="recipe.isFavorite ? 'Odstrániť z obľúbených' : 'Pridať do obľúbených'"
+                      class="heart-btn"
+                      [class.is-favorite]="recipe.isFavorite"
+                    >
+                      {{ recipe.isFavorite ? '❤️' : '🤍' }}
+                    </button>
+                  </div>
+                </div>
+
+                <h3 (click)="selectedRecipe.set(recipe)" class="recipe-title">
+                  {{ recipe.title }}
+                </h3>
+
+                <div class="ingredients-preview">
+                  <p class="ingredients-label">
+                    Ingrediencie ({{ recipe.ingredients.length }}):
+                  </p>
+                  <div class="ingredients-tags">
+                    @for (ing of recipe.ingredients.slice(0, 3); track $index) {
+                      <span class="ing-tag">{{ ing.name }}</span>
+                    }
+                    @if (recipe.ingredients.length > 3) {
+                      <span class="ing-tag-more">+{{ recipe.ingredients.length - 3 }}</span>
+                    }
+                  </div>
+                </div>
+
+                <p class="recipe-instructions-preview">
+                  {{ recipe.instructions }}
+                </p>
+              </div>
+
+              <div class="card-footer">
+                <button type="button" (click)="selectedRecipe.set(recipe)" class="btn-open">
+                  Otvoriť recept →
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
   </div>
 
-  <!-- Modal okno pre detail receptu -->
-  <div class="modal" *ngIf="otvorenyRecept" (click)="zatvorDetail()">
-    <div class="modal-content" (click)="$event.stopPropagation()">
-      <span class="close-btn" (click)="zatvorDetail()">&times;</span>
-      <h2>{{ otvorenyRecept.nazov }}</h2>
-      <p>
-        <strong>Čas prípravy:</strong>
-        {{ otvorenyRecept.casPripravy || 'neuvedený' }}
-      </p>
-      <hr />
-      <h4>Ingrediencie:</h4>
-      <p class="text-block">
-        {{ $any(otvorenyRecept).suroviny ? $any(otvorenyRecept).suroviny.join(', ') : '' }}
-      </p>
-      <h4>Postup:</h4>
-      <p class="text-block">{{ otvorenyRecept.postup }}</p>
+  @if (selectedRecipe(); as activeRecipe) {
+    <div (click)="selectedRecipe.set(null)" class="modal-backdrop">
+      <div (click)="$event.stopPropagation()" class="modal-card">
+        <div class="modal-header">
+          <div>
+            <div class="modal-meta">
+              <span class="modal-badge">{{ activeRecipe.category }}</span>
+              <span>• {{ activeRecipe.prepTime }} minút • {{ activeRecipe.servings }} porcie</span>
+            </div>
+            <h2 class="modal-title">{{ activeRecipe.title }}</h2>
+          </div>
+
+          <div class="modal-actions">
+            <button
+              type="button"
+              (click)="toggleFavorite(activeRecipe.id, $event)"
+              class="modal-icon-btn"
+              [title]="activeRecipe.isFavorite ? 'Odstrániť z obľúbených' : 'Pridať do obľúbených'"
+            >
+              {{ activeRecipe.isFavorite ? '❤️' : '🤍' }}
+            </button>
+            <button type="button" (click)="selectedRecipe.set(null)" class="modal-icon-btn">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <div>
+            <h3>Ingrediencie ({{ activeRecipe.ingredients.length }}):</h3>
+            <ul class="modal-ingredients">
+              @for (ing of activeRecipe.ingredients; track $index) {
+                <li>
+                  <span>{{ ing.name }}</span>
+                  <strong>{{ ing.amount }}</strong>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <div>
+            <h3>Postup prípravy:</h3>
+            <p class="modal-instructions">{{ activeRecipe.instructions }}</p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" (click)="selectedRecipe.set(null)" class="btn-create">
+            Zavrieť recept
+          </button>
+        </div>
+      </div>
     </div>
-  </div>
+  }
 </div>

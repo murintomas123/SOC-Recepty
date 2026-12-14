@@ -1,7 +1,7 @@
 html, body {
   height: 100%;
   margin: 0;
-  background-color: #f4f6f8;
+  background-color: #f5f6f5;
 }
 
 /* Zabezpečí, že aplikácia vyplní celú výšku obrazovky */
@@ -11,6 +11,54 @@ html, body {
   min-height: 100vh;
 }
 
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #f5f6f5;
+  color: #111827;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.app-shell.dark-theme {
+  background: #111827;
+  color: #f9fafb;
+}
+
+.app-shell.dark-theme mat-toolbar {
+  background-color: #0f2f24 !important;
+}
+
+.app-shell.dark-theme .content-container,
+.app-shell.dark-theme :host {
+  background: #111827;
+}
+
+.app-shell.dark-theme .recepty-page,
+.app-shell.dark-theme .oblubene-page,
+.app-shell.dark-theme .create-page,
+.app-shell.dark-theme app-zoznam {
+  background: #111827 !important;
+  color: #f9fafb;
+}
+
+.app-shell.dark-theme .recipe-card,
+.app-shell.dark-theme mat-card,
+.app-shell.dark-theme .create-card,
+.app-shell.dark-theme .filter-bar,
+.app-shell.dark-theme .empty-inline {
+  background: #1f2937 !important;
+  border-color: #374151 !important;
+  color: #f9fafb;
+}
+
+.app-shell.dark-theme .recipe-title,
+.app-shell.dark-theme .section-heading h2,
+.app-shell.dark-theme mat-card-title,
+.app-shell.dark-theme .create-header h1 {
+  color: #f9fafb !important;
+}
+
 /* Kontajner pre obsah zatlačí footer na spodok, ak je stránka krátka */
 .content-container {
   flex: 1;
@@ -18,9 +66,9 @@ html, body {
 
 /* Štýly pre hornú lištu */
 mat-toolbar {
-  background-color: #ffffff !important;
-  color: #333333 !important;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  background-color: #1b4332 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 4px rgba(27, 67, 50, 0.16);
 }
 
 .nav-links {
@@ -30,12 +78,12 @@ mat-toolbar {
 }
 
 .nav-links a {
-  color: #2c3e50 !important;
+  color: #ffffff !important;
   font-weight: 500;
 }
 
 .nav-links a:hover {
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: rgba(255, 255, 255, 0.12);
 }
 
 .example-spacer {
@@ -44,12 +92,12 @@ mat-toolbar {
 
 .example-icon {
   margin: 0 4px;
-  color: #2c3e50;
+  color: #ffffff;
 }
 
 
 .app-footer {
-  background-color: #2c3e50; /* Tmavé pozadie footera */
+  background-color: #1b4332; /* Tmavé pozadie footera */
   color: #ffffff;            /* Biela farba textu */
   text-align: center;
   padding: 20px;
